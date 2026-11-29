@@ -23,6 +23,8 @@ runs on **Node.js 22+, Vercel (serverless and Edge), Cloudflare Workers, Deno an
 depends only on the official [`noderings`](https://github.com/noderings/noderings-js) SDK; `ai`
 and `zod` are peer dependencies.
 
+Full guide: <https://docs.noderings.com/docs/client-guides/vercel-ai-sdk>
+
 ## Authentication
 
 Create a **service account** in the NodeRings console (Organization → Access Control → Service
@@ -216,11 +218,11 @@ safety options above. See the AI SDK docs on [MCP tools](https://ai-sdk.dev/docs
 - Webhooks or event streams: waiting is polling.
 - Snapshots and backups exist per virtual machine; this version lists and creates snapshots only
   (no restore, no backups).
-- Game servers are in the NodeRings API but not in these tools.
 
 ## Links
 
-- NodeRings: <https://noderings.com> · Docs: <https://docs.noderings.com> · API description:
+- NodeRings: <https://noderings.com> · Docs: <https://docs.noderings.com> · AI SDK guide:
+  <https://docs.noderings.com/docs/client-guides/vercel-ai-sdk> · API description:
   <https://api.noderings.com/v1/openapi.json>
 - JavaScript SDK: <https://github.com/noderings/noderings-js>
 - AI SDK tool calling: <https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling>
