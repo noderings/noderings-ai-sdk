@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      ai-sdk:
+        patterns: ["ai", "@ai-sdk/*", "zod"]
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
+  - package-ecosystem: "npm"
+    directory: "/examples/next"
+    schedule:
+      interval: "weekly"
+    groups:
+      example:
+        patterns: ["*"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns: ["*"]

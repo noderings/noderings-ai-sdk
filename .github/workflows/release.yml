@@ -1,0 +1,88 @@
+name: release
+
+# On a v* tag (pushed by release-please when its release PR is merged) or by hand: test, build
+# and publish to npm with provenance, then publish the draft GitHub release.
+#
+# Publishing uses npm trusted publishing (OIDC, no stored token). The trusted publisher on npm is
+# this file (release.yml) with environment `noderings`. The very first version is published by
+# first-publish.yml instead, because npm can only add a trusted publisher to an existing package.
+# See RELEASING.md.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to publish, for example v0.1.1 (it must exist)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: The package exists on npm
+    runs-on: ubuntu-latest
+    outputs:
+      exists: ${{ steps.npm.outputs.exists }}
+    steps:
+      - id: npm
+        run: |
+          if npm view @noderings/ai-sdk name >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=First release::@noderings/ai-sdk is not on npm yet, so trusted publishing cannot work. Publish this tag with the first-publish workflow (RELEASING.md)."
+          fi
+
+  publish:
+    needs: check
+    if: needs.check.outputs.exists == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: noderings
+      url: https://www.npmjs.com/package/@noderings/ai-sdk
+    permissions:
+      contents: write # publish the GitHub release
+      id-token: write # npm trusted publishing and provenance
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm test
+      - name: The tag matches the package version
+        run: test "v$(node -p 'require("./package.json").version')" = "$TAG"
+      - run: npm run build
+      - name: npm 11.5.1 or later (needed for trusted publishing)
+        run: npm install -g npm@11.21.3
+      # Trusted publishing exchanges the GitHub OIDC token itself. setup-node writes an .npmrc
+      # with _authToken=${NODE_AUTH_TOKEN}; an empty token makes npm skip OIDC and fail with
+      # ENEEDAUTH. Replace it with a registry-only config and do not set NODE_AUTH_TOKEN.
+      - name: Publish to npm with provenance
+        run: |
+          unset NODE_AUTH_TOKEN
+          printf 'registry=https://registry.npmjs.org/\n' > "${NPM_CONFIG_USERCONFIG:-$HOME/.npmrc}"
+          npm --version
+          npm publish --provenance --access public
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --generate-notes --title "$TAG"
+          fi
