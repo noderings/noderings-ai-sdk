@@ -8,6 +8,7 @@
       "!api",
       "!node_modules",
       "!examples/next/.next",
+      "!.release-please-manifest.json",
       "!examples/next/next-env.d.ts",
       "!**/*.md",
       "!**/*.yml",
