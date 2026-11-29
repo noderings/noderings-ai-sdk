@@ -9,8 +9,8 @@ this repository, npm accepts the upload without a stored token, and every versio
 
 One catch: npm sets up trusted publishing on a package's settings page, so the package has to
 exist first. The very first version (0.1.0) is therefore published once with a short-lived token
-by the one-off `first-publish` workflow (Part 1, step 5); every later version goes through
-`release.yml` with no token (step 6).
+by a one-off `first-publish` workflow (Part 1, step 5, done on 2026-11-29 and since removed);
+every later version goes through `release.yml` with no token (step 6).
 
 ## Part 1: one-time setup
 
@@ -49,7 +49,6 @@ the npm trusted publisher (`noderings`).
   | Secret | `RELEASE_BOT_PRIVATE_KEY` | `release-please` |
   | Secret | `NODERINGS_TOKEN` | `live` (nightly tests; skipped without it). A service account with SSH keys and DNS zones/records (create, read, delete), read on organization, marketplace and metadata; for the billed run also virtual machines and snapshots. |
   | Variable | `NODERINGS_TEST_PLAN_ID`, `NODERINGS_TEST_REGION_ID` | `live`, billed run only: a usage-billed (hourly) plan and its region |
-  | Secret | `NPM_TOKEN` | `first-publish` only, deleted after step 6 |
 
   Without the release bot, `release-please` skips itself with a warning.
 
@@ -58,6 +57,9 @@ the npm trusted publisher (`noderings`).
 `ai-sdk`, `vercel-ai-sdk`, `ai-agents`, `llm-tools`, `nextjs`, `noderings`, `vps`, `typescript`.
 
 ### 5. First release only: 0.1.0 with a short-lived npm token
+
+Done: 0.1.0 was published this way on 2026-11-29, the `NPM_TOKEN` secret was deleted and
+`first-publish.yml` was removed. Kept for reference.
 
 1. Sign in at <https://www.npmjs.com> with an account that has two-factor authentication on and
    owns the `noderings` npm organization.
