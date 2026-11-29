@@ -4,8 +4,8 @@ name: release
 # and publish to npm with provenance, then publish the draft GitHub release.
 #
 # Publishing uses npm trusted publishing (OIDC, no stored token). The trusted publisher on npm is
-# this file (release.yml) with environment `noderings`. The very first version is published by
-# first-publish.yml instead, because npm can only add a trusted publisher to an existing package.
+# this file (release.yml) with environment `noderings`. 0.1.0 was published once with a
+# short-lived token, because npm can only add a trusted publisher to an existing package.
 # See RELEASING.md.
 on:
   push:
@@ -36,7 +36,7 @@ jobs:
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=First release::@noderings/ai-sdk is not on npm yet, so trusted publishing cannot work. Publish this tag with the first-publish workflow (RELEASING.md)."
+            echo "::warning title=First release::@noderings/ai-sdk is not on npm yet, so trusted publishing cannot work (RELEASING.md)."
           fi
 
   publish:
