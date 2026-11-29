@@ -12,7 +12,7 @@
     "vps",
     "dns"
   ],
-  "homepage": "https://github.com/noderings/noderings-ai-sdk#readme",
+  "homepage": "https://docs.noderings.com/docs/client-guides/vercel-ai-sdk",
   "bugs": "https://github.com/noderings/noderings-ai-sdk/issues",
   "repository": {
     "type": "git",
