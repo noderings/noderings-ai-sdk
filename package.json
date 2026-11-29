@@ -10,7 +10,16 @@
     "agents",
     "noderings",
     "vps",
-    "dns"
+    "dns",
+    "vercel-ai-sdk",
+    "ai-sdk-tools",
+    "llm-tools",
+    "tool-calling",
+    "ai-agents",
+    "nextjs",
+    "edge",
+    "cloud",
+    "virtual-machines"
   ],
   "homepage": "https://docs.noderings.com/docs/client-guides/vercel-ai-sdk",
   "bugs": "https://github.com/noderings/noderings-ai-sdk/issues",
