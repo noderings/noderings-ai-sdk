@@ -38,8 +38,25 @@ export function messageFor(err: unknown): string {
   return PREFIX + body(err);
 }
 
+/** Registrar ErrorInfo reasons that only the user can resolve, in the portal. */
+function portalReason(err: unknown): string | undefined {
+  if (!(err instanceof APIError)) return undefined;
+  for (const d of err.details) {
+    if (d.reason === "REAUTH_REQUIRED") {
+      return "This change needs the user to sign in again, which an agent cannot do. Ask the user to make it in the NodeRings portal (https://noderings.com/organization/domains).";
+    }
+    if (d.reason === "REQUIRES_PORTAL_VERIFICATION") {
+      const url = d.metadata?.portal_url || "https://noderings.com";
+      return `The card needs 3-D Secure verification. The user must finish this in the NodeRings portal: ${url}`;
+    }
+  }
+  return undefined;
+}
+
 function body(err: unknown): string {
   if (err instanceof RefusedError) return err.message;
+  const portal = portalReason(err);
+  if (portal) return portal;
   if (err instanceof AuthenticationError) return MSG_AUTH;
   if (err instanceof PermissionDeniedError) {
     return `The service account lacks permission for this action (${err.reason || err.code}).`;

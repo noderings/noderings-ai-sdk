@@ -9,7 +9,8 @@
 [Vercel AI SDK](https://ai-sdk.dev) tools for [NodeRings](https://noderings.com). With them, a
 model can search the NodeRings hosting marketplace and run servers for you: compare virtual
 machine (Compute Instance) plans from independent providers, order a virtual machine, start and
-stop it, take snapshots, and manage DNS records and SSH keys.
+stop it, take snapshots, manage DNS records and SSH keys, and find, register and manage domain
+names.
 
 The tools are **read-only by default**. Tools that change something must be turned on, and with
 `nodeRingsToolApproval()` each one waits for the user's approval.
@@ -80,6 +81,14 @@ In `useChat`, a tool's message part type is `tool-<name>`, for example `tool-nod
 | `noderings_list_snapshots` | R | Snapshots of a virtual machine |
 | `noderings_list_dns_zones` | R | DNS zones with nameservers and delegation status |
 | `noderings_list_dns_records` | R | Records in a zone, optionally by name and type |
+| `noderings_search_domains` | R | Domain names for up to 5 keywords or names the model took from the user's words, with availability, first-year and renewal price |
+| `noderings_check_domains` | R | Live availability and prices of exact names (up to 25) |
+| `noderings_list_tld_prices` | R | Registration, renewal, transfer and restore price per TLD |
+| `noderings_list_domains` | R | Registered domains, optionally expiring soon or needing attention |
+| `noderings_get_domain` | R | One registered domain: state, expiry, renewal price, lock, nameservers, DNSSEC |
+| `noderings_list_domain_events` | R | Activity log of a domain |
+| `noderings_list_domain_contacts` | R | Saved registrant contacts (id, name, organization, country, email) |
+| `noderings_get_domain_order` | R | A domain order and the progress of each domain |
 | `noderings_get_account` | R | The organization the token acts for |
 | `noderings_create_ssh_key` | W | Save an SSH **public** key |
 | `noderings_create_virtual_machine` | W | Order a virtual machine (**spends money**); optionally wait for its IP addresses |
@@ -88,6 +97,13 @@ In `useChat`, a tool's message part type is `tool-<name>`, for example `tool-nod
 | `noderings_create_snapshot` | W | Snapshot a virtual machine's disk |
 | `noderings_create_dns_zone` | W | Create a DNS zone |
 | `noderings_upsert_dns_record` | W | Create a record (A, AAAA, CNAME, MX, TXT); replaces one only with `allowOverwrite` |
+| `noderings_create_domain_order` | W | Order domain registrations and get the price with tax and the terms (nothing is charged) |
+| `noderings_renew_domain` | W | Order a renewal and get the price (nothing is charged) |
+| `noderings_checkout_domain_order` | W | Pay a domain order with the saved card (**spends money**) |
+| `noderings_set_domain_nameservers` | W | NodeRings DNS or custom nameservers |
+| `noderings_set_domain_auto_renew` | W | Automatic renewal on (needs consent to card charges) or off |
+| `noderings_set_domain_transfer_lock` | W | Lock a domain; unlocking returns a portal link |
+| `noderings_set_domain_dnssec` | W | DNSSEC managed by NodeRings, custom keys, or off |
 | `noderings_reinstall_virtual_machine` | D | Reinstall with a new operating system (erases the disk) |
 | `noderings_delete_virtual_machine` | D | Delete a virtual machine with its snapshots and backups |
 | `noderings_delete_dns_record` | D | Delete records by name and type |
@@ -113,6 +129,26 @@ want a single tool or your own names. Calling a factory is the opt-in for that t
 Passwords and private keys are never accepted. Usage-billed (hourly) plans need prepaid credit;
 if there is not enough, the error states the minimum.
 
+### How a model buys a domain
+
+1. `noderings_search_domains` with keywords taken from what the user said ("a domain for my
+   coffee shop Evergreen" → `["evergreen coffee"]`), or `noderings_check_domains` for exact names.
+2. `noderings_create_domain_order` with the names the user picked. Nothing is charged: it returns
+   the total with tax, the renewal price, `termsVersion` / `termsUrl` and, when auto-renew is on,
+   `mitConsentText`.
+3. The user reads the total and the terms and agrees.
+4. `noderings_checkout_domain_order` with `acceptTermsVersion`, `expectedTotal` (refused if the
+   price changed) and `mitConsent`. Domains are paid **by card only** (account credit and coupons
+   do not apply), with the organization's default card unless `paymentMethodId` is given. When the
+   card needs 3-D Secure, the tool returns `status: "requires_portal_verification"` and a
+   `portalUrl` where the user finishes the purchase.
+5. `noderings_get_domain_order` until the order is `completed`. New domains use NodeRings DNS
+   unless nameservers were given, so `noderings_list_dns_zones` shows the new zone.
+
+Renewals work the same way: `noderings_renew_domain`, then checkout. Transfer auth codes,
+unlocking a domain and other steps that need the user to sign in again are only available in the
+NodeRings portal; the tools return the portal link instead.
+
 ## Safety
 
 ```ts
@@ -133,7 +169,7 @@ const toolApproval = nodeRingsToolApproval(tools); // every write tool waits for
 
 | Layer | What it does |
 |---|---|
-| Read-only by default | Without `mode: "read-write"` only the 12 read tools exist. |
+| Read-only by default | Without `mode: "read-write"` only the 20 read tools exist. |
 | Destructive opt-in | Delete and reinstall tools also need `allowDestructive: true`. |
 | `include` / `exclude` | Pick tools by name. Unknown names, or an `include` the mode does not allow, throw when the tools are built. |
 | `confirm` | Every write tool refuses unless the model sends `confirm: true`; the description tells it to ask the user first. Nothing is sent before this check. |

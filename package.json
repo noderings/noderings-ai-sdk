@@ -1,7 +1,7 @@
 {
   "name": "@noderings/ai-sdk",
   "version": "0.1.1",
-  "description": "Vercel AI SDK tools for NodeRings: search the hosting marketplace, order and manage virtual machines, DNS and SSH keys from an agent. Read-only by default, with tool approval for changes.",
+  "description": "Vercel AI SDK tools for NodeRings: search the hosting marketplace, order and manage virtual machines, DNS, domains and SSH keys from an agent. Read-only by default, with tool approval for changes.",
   "keywords": [
     "ai-sdk",
     "vercel",
@@ -11,6 +11,7 @@
     "noderings",
     "vps",
     "dns",
+    "domains",
     "vercel-ai-sdk",
     "ai-sdk-tools",
     "llm-tools",
