@@ -2,7 +2,7 @@ import { asSchema } from "ai";
 import { describe, expect, it } from "vitest";
 import { NODERINGS_DESTRUCTIVE_TOOLS, NODERINGS_WRITE_TOOLS, nodeRingsTools } from "../src/index.js";
 import { DEFINITIONS } from "../src/registry.js";
-import { fakeApi, KEY_ID, OTHER_VM_ID, PLAN_ID, REGION_ID, run, VM_ID, vm, ZONE_ID } from "./fake-api.js";
+import { DOMAIN, fakeApi, KEY_ID, ORDER_ID, OTHER_VM_ID, PLAN_ID, REGION_ID, run, VM_ID, vm, ZONE_ID } from "./fake-api.js";
 
 const create = {
   hostname: "web-2",
@@ -25,23 +25,30 @@ const WRITE_CALLS: Record<string, Record<string, unknown>> = {
   noderings_delete_virtual_machine: { vmId: VM_ID, confirmHostname: "web-1" },
   noderings_delete_dns_record: { zoneId: ZONE_ID, name: "www", type: "A" },
   noderings_delete_ssh_key: { sshKeyId: KEY_ID },
+  noderings_create_domain_order: { names: [DOMAIN], years: 1 },
+  noderings_renew_domain: { name: DOMAIN, years: 2 },
+  noderings_checkout_domain_order: { orderId: ORDER_ID, acceptTermsVersion: "2026-12-01", mitConsent: false, expectedTotal: "12.10" },
+  noderings_set_domain_nameservers: { name: DOMAIN, nameservers: ["ns1.example.net", "ns2.example.net"] },
+  noderings_set_domain_auto_renew: { name: DOMAIN, autoRenew: true, mitConsent: true },
+  noderings_set_domain_transfer_lock: { name: DOMAIN, locked: true },
+  noderings_set_domain_dnssec: { name: DOMAIN, mode: "managed" },
 };
 
 describe("tool selection", () => {
   it("read-only by default", () => {
     const names = Object.keys(fakeApi().tools());
-    expect(names).toHaveLength(12);
+    expect(names).toHaveLength(20);
     for (const w of NODERINGS_WRITE_TOOLS) expect(names).not.toContain(w);
   });
 
   it("read-write adds writes but not destructive tools", () => {
     const names = Object.keys(fakeApi().tools({ mode: "read-write" }));
-    expect(names).toHaveLength(19);
+    expect(names).toHaveLength(34);
     for (const d of NODERINGS_DESTRUCTIVE_TOOLS) expect(names).not.toContain(d);
   });
 
   it("destructive tools need read-write and allowDestructive", () => {
-    expect(Object.keys(fakeApi().tools({ mode: "read-write", allowDestructive: true }))).toHaveLength(23);
+    expect(Object.keys(fakeApi().tools({ mode: "read-write", allowDestructive: true }))).toHaveLength(38);
     expect(() => nodeRingsTools({ allowDestructive: true })).toThrow(/allowDestructive needs mode/);
   });
 
@@ -52,7 +59,7 @@ describe("tool selection", () => {
       "noderings_get_plan",
     ]);
     const names = Object.keys(api.tools({ exclude: ["noderings_search_plans"] }));
-    expect(names).toHaveLength(11);
+    expect(names).toHaveLength(19);
     expect(names).not.toContain("noderings_search_plans");
   });
 

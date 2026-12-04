@@ -35,6 +35,102 @@ export const REGION_ID = "33333333-3333-4333-8333-333333333333";
 export const KEY_ID = "44444444-4444-4444-8444-444444444444";
 export const ZONE_ID = "55555555-5555-4555-8555-555555555555";
 export const OTHER_VM_ID = "66666666-6666-4666-8666-666666666666";
+export const ORDER_ID = "77777777-7777-4777-8777-777777777777";
+export const CONTACT_ID = "88888888-8888-4888-8888-888888888888";
+export const CARD_ID = "99999999-9999-4999-8999-999999999999";
+export const DOMAIN = "evergreencoffee.com";
+
+export function domainRow(name: string, availability = "DOMAIN_AVAILABILITY_AVAILABLE") {
+  return {
+    name,
+    tld: name.split(".").slice(1).join("."),
+    availability,
+    currency: "USD",
+    firstYearPrice: "10.460000",
+    renewalPrice: "12.000000",
+    isPromotion: false,
+    priceGapWarning: false,
+  };
+}
+
+export function registeredDomain(over: Record<string, unknown> = {}) {
+  return {
+    id: "d-1",
+    name: DOMAIN,
+    tld: "com",
+    state: "REGISTERED_DOMAIN_STATE_ACTIVE",
+    holds: [],
+    registrarName: "Example Registrar",
+    expiresAt: "2027-12-03T00:00:00Z",
+    renewBy: "2027-12-03T00:00:00Z",
+    autoRenew: true,
+    renewal: { currency: "USD", renewalPrice: "12.000000", privacyPrice: "0", maxExtendYears: 9 },
+    transferLock: true,
+    whoisPrivacy: false,
+    nsMode: "DOMAIN_NS_MODE_NODERINGS",
+    nameservers: ["ans1.example.net", "ans2.example.net"],
+    dnssec: { mode: "DOMAIN_DNSSEC_MODE_MANAGED", status: "DOMAIN_DNSSEC_STATUS_ACTIVE", allowed: true },
+    verification: { status: "DOMAIN_VERIFICATION_STATUS_VERIFIED" },
+    transferOut: { state: "DOMAIN_TRANSFER_OUT_STATE_NONE" },
+    registrantDisplayName: "Ada Lovelace",
+    ...over,
+  };
+}
+
+export function domainOrder(over: Record<string, unknown> = {}) {
+  return {
+    id: ORDER_ID,
+    state: "DOMAIN_ORDER_STATE_QUOTED",
+    currency: "USD",
+    subtotal: "10.46",
+    taxAmount: "1.64",
+    total: "12.10",
+    termsVersion: "2026-12-01",
+    items: [
+      {
+        id: "i-1",
+        kind: "DOMAIN_ORDER_ITEM_KIND_REGISTER",
+        domainName: DOMAIN,
+        years: 1,
+        sellPrice: "10.46",
+        privacyPrice: "0",
+        renewalPrice: "12.00",
+        lineTotal: "12.10",
+        state: "DOMAIN_ORDER_ITEM_STATE_PENDING",
+        stage: "DOMAIN_ORDER_ITEM_STAGE_PENDING",
+        autoRenew: false,
+      },
+    ],
+    ...over,
+  };
+}
+
+export function domainQuote(over: Record<string, unknown> = {}) {
+  return {
+    orderId: ORDER_ID,
+    currency: "USD",
+    lines: [
+      {
+        domainName: DOMAIN,
+        kind: "DOMAIN_ORDER_ITEM_KIND_REGISTER",
+        years: 1,
+        subtotal: "10.46",
+        taxAmount: "1.64",
+        total: "12.10",
+        renewalPrice: "12.00",
+        available: true,
+      },
+    ],
+    subtotal: "10.46",
+    taxAmount: "1.64",
+    total: "12.10",
+    termsVersion: "2026-12-01",
+    termsUrl: "/legal/domain-terms",
+    mitConsentRequired: false,
+    state: "DOMAIN_ORDER_STATE_QUOTED",
+    ...over,
+  };
+}
 
 export function vm(over: Record<string, unknown> = {}) {
   return {
@@ -220,6 +316,113 @@ function defaults(): Map<string, Handler> {
     [`PUT /v1/dns/zones/${ZONE_ID}/records`, (r) => (r.body as { record: unknown }).record],
     [`DELETE /v1/dns/zones/${ZONE_ID}/records`, () => ({ success: true })],
     [
+      "POST /v1/registrar/search",
+      (r) => {
+        const q = (r.body as { query: string }).query.toLowerCase().replace(/[^a-z0-9.]/g, "");
+        const label = q.split(".")[0];
+        return {
+          query: q,
+          normalizedLabel: label,
+          results: [domainRow(`${label}.com`), domainRow(`${label}.net`, "DOMAIN_AVAILABILITY_TAKEN")],
+        };
+      },
+    ],
+    ["POST /v1/registrar/check", (r) => ({ results: (r.body as { names: string[] }).names.map((n) => domainRow(n)) })],
+    [
+      "GET /v1/registrar/tlds",
+      () => ({
+        tlds: [
+          {
+            tld: "com",
+            currency: "USD",
+            registerPrice: "10.46",
+            renewPrice: "12.00",
+            transferPrice: "12.00",
+            restorePrice: "80.00",
+            featured: true,
+          },
+          {
+            tld: "dev",
+            currency: "USD",
+            registerPrice: "14.00",
+            renewPrice: "14.00",
+            transferPrice: "14.00",
+            restorePrice: "80.00",
+            privacyPrice: "0",
+          },
+        ],
+        totalCount: 2,
+      }),
+    ],
+    ["GET /v1/registrar/domains", () => ({ domains: [registeredDomain()], totalCount: 1 })],
+    [`GET /v1/registrar/domains/${DOMAIN}`, () => registeredDomain()],
+    [
+      `GET /v1/registrar/domains/${DOMAIN}/events`,
+      () => ({
+        events: [
+          {
+            id: "e-1",
+            kind: "DOMAIN_EVENT_KIND_REGISTERED",
+            actorName: "NodeRings",
+            ip: "198.51.100.7",
+            summary: "Registered for 1 year",
+            createTime: "2026-12-03T10:00:00Z",
+          },
+        ],
+        totalCount: 1,
+      }),
+    ],
+    [
+      "GET /v1/registrar/contacts",
+      () => ({
+        contacts: [
+          {
+            id: CONTACT_ID,
+            label: "Main",
+            firstName: "Ada",
+            lastName: "Lovelace",
+            email: "ada@example.com",
+            phone: "+31201234567",
+            street: "1 Example Street",
+            country: "NL",
+            isDefault: true,
+            emailVerified: true,
+          },
+        ],
+        totalCount: 1,
+      }),
+    ],
+    [`GET /v1/registrar/orders/${ORDER_ID}`, () => domainOrder()],
+    ["POST /v1/registrar/orders", () => domainOrder({ state: "DOMAIN_ORDER_STATE_DRAFT" })],
+    [`POST /v1/registrar/orders/${ORDER_ID}/price`, () => domainQuote()],
+    [
+      `POST /v1/registrar/orders/${ORDER_ID}/checkout`,
+      () => ({
+        state: "DOMAIN_ORDER_STATE_PROCESSING",
+        order: domainOrder({ state: "DOMAIN_ORDER_STATE_PROCESSING" }),
+        requiresAction: false,
+        paymentIntentId: "pi_1",
+      }),
+    ],
+    [
+      `POST /v1/registrar/domains/${DOMAIN}/renew`,
+      () => domainOrder({ items: [{ id: "i-2", kind: "DOMAIN_ORDER_ITEM_KIND_RENEW", domainName: DOMAIN, years: 2 }] }),
+    ],
+    [`PUT /v1/registrar/domains/${DOMAIN}/nameservers`, (r) => registeredDomain(r.body as Record<string, unknown>)],
+    [
+      `PUT /v1/registrar/domains/${DOMAIN}/auto-renew`,
+      (r) => registeredDomain({ autoRenew: (r.body as { autoRenew: boolean }).autoRenew }),
+    ],
+    [`PUT /v1/registrar/domains/${DOMAIN}/lock`, () => registeredDomain({ transferLock: true })],
+    [
+      `PUT /v1/registrar/domains/${DOMAIN}/dnssec`,
+      (r) => registeredDomain({ dnssec: { mode: (r.body as { mode: string }).mode, status: "DOMAIN_DNSSEC_STATUS_PENDING" } }),
+    ],
+    [
+      "GET /v1/payment-methods",
+      () => ({ paymentMethods: [{ id: CARD_ID, type: "card", brand: "visa", last4: "4242", isDefault: true }], totalCount: 1 }),
+    ],
+    [
       "GET /v1/organization",
       () => ({ organization: { id: "org-1", name: "Example Org", type: "ORGANIZATION_TYPE_CLIENT", isVerified: true, owner: "someone" } }),
     ],
@@ -230,8 +433,8 @@ export function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 }
 
-export function apiError(status: number, code: number, message: string, reason = ""): Response {
-  const details = reason ? [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", reason }] : [];
+export function apiError(status: number, code: number, message: string, reason = "", metadata?: Record<string, string>): Response {
+  const details = reason ? [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", reason, ...(metadata ? { metadata } : {}) }] : [];
   return json({ code, message, details }, status);
 }
 

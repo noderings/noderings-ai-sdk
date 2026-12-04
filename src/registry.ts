@@ -2,6 +2,23 @@ import type { ToolDefinition } from "./define.js";
 import { getAccount } from "./tools/account.js";
 import { listDistros } from "./tools/catalog.js";
 import { createDnsZone, deleteDnsRecord, listDnsRecords, listDnsZones, upsertDnsRecord } from "./tools/dns.js";
+import {
+  checkDomains,
+  checkoutDomainOrder,
+  createDomainOrder,
+  getDomain,
+  getDomainOrder,
+  listDomainContacts,
+  listDomainEvents,
+  listDomains,
+  listTldPrices,
+  renewDomain,
+  searchDomains,
+  setDomainAutoRenew,
+  setDomainDnssec,
+  setDomainNameservers,
+  setDomainTransferLock,
+} from "./tools/domains.js";
 import { compareProviders, getPlan, listLocations, searchPlans } from "./tools/marketplace.js";
 import { createSnapshot, listSnapshots } from "./tools/snapshots.js";
 import { createSshKey, deleteSshKey, listSshKeys } from "./tools/ssh-keys.js";
@@ -31,6 +48,14 @@ export const DEFINITIONS: readonly AnyDefinition[] = [
   listSnapshots,
   listDnsZones,
   listDnsRecords,
+  searchDomains,
+  checkDomains,
+  listTldPrices,
+  listDomains,
+  getDomain,
+  listDomainEvents,
+  listDomainContacts,
+  getDomainOrder,
   getAccount,
   createSshKey,
   createVirtualMachine,
@@ -39,6 +64,13 @@ export const DEFINITIONS: readonly AnyDefinition[] = [
   createSnapshot,
   createDnsZone,
   upsertDnsRecord,
+  createDomainOrder,
+  renewDomain,
+  checkoutDomainOrder,
+  setDomainNameservers,
+  setDomainAutoRenew,
+  setDomainTransferLock,
+  setDomainDnssec,
   reinstallVirtualMachine,
   deleteVirtualMachine,
   deleteDnsRecord,
