@@ -13,10 +13,10 @@ import { fakeApi, KEY_ID, PLAN_ID, REGION_ID, run, VM_ID, vm, ZONE_ID } from "./
 const all = () => fakeApi().tools({ mode: "read-write", allowDestructive: true });
 
 describe("tool set", () => {
-  it("has 38 tools with the documented names and kinds", () => {
-    expect(DEFINITIONS).toHaveLength(38);
-    expect(Object.keys(all())).toHaveLength(38);
-    expect(NODERINGS_WRITE_TOOLS).toHaveLength(18);
+  it("has 23 tools with the documented names and kinds", () => {
+    expect(DEFINITIONS).toHaveLength(23);
+    expect(Object.keys(all())).toHaveLength(23);
+    expect(NODERINGS_WRITE_TOOLS).toHaveLength(11);
     expect(NODERINGS_DESTRUCTIVE_TOOLS).toEqual([
       "noderings_reinstall_virtual_machine",
       "noderings_delete_virtual_machine",

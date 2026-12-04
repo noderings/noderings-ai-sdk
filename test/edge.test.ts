@@ -59,7 +59,7 @@ describe("edge runtime", () => {
       return JSON.stringify({ count: names.length, list, refused: refused.error.slice(0, 35) });
     })()`);
     expect(JSON.parse(out)).toEqual({
-      count: 34,
+      count: 19,
       list: { virtualMachines: [{ id: "a", hostname: "edge", status: "stopped", tags: [] }], total: 1, truncated: false },
       refused: "NodeRings error: confirm is not tru",
     });
