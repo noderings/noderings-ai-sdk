@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/noderings/noderings-ai-sdk/compare/v0.1.1...v0.2.0) (2026-12-04)
+
+
+### Features
+
+* domain tools ([#13](https://github.com/noderings/noderings-ai-sdk/issues/13)) ([20841b1](https://github.com/noderings/noderings-ai-sdk/commit/20841b1f4f484501e6a1e02e44b3b8172b780ad3))
+
 ## [0.1.1](https://github.com/noderings/noderings-ai-sdk/compare/v0.1.0...v0.1.1) (2026-11-29)
 
 
