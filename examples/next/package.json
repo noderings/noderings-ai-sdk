@@ -8,10 +8,10 @@
     "start": "next start"
   },
   "dependencies": {
-    "@ai-sdk/react": "^4.0.189",
+    "@ai-sdk/react": "^4.0.193",
     "@noderings/ai-sdk": "file:../..",
     "ai": "^7.0.184",
-    "next": "^16.4.6",
+    "next": "^16.5.0",
     "noderings": "^0.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
